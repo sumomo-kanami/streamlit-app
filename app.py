@@ -23,6 +23,14 @@ def save_todos(todos):
     except IOError as e:
         st.error(f"ファイル保存エラー: {e}")
 
+def filter_todos(todos, filter_key):
+    """フィルター ('すべて','未完了','完了') に基づいて todos を絞り込む"""
+    if filter_key == "未完了":
+        return [t for t in todos if not t.get('done')]
+    if filter_key == "完了":
+        return [t for t in todos if t.get('done')]
+    return todos
+
 st.title("TODO アプリ")
 
 # session_state の初期化
@@ -32,6 +40,9 @@ if "todos" not in st.session_state:
 if "task_input" not in st.session_state:
     st.session_state.task_input = ""
 
+if "filter" not in st.session_state:
+    st.session_state.filter = "すべて"
+
 # タスク入力フォームとボタン
 col1, col2 = st.columns([4, 1])
 
@@ -40,6 +51,9 @@ with col1:
 
 with col2:
     add_button = st.button("追加")
+
+# フィルター UI
+st.radio("表示", ["すべて", "未完了", "完了"], index=["すべて","未完了","完了"].index(st.session_state.filter), key="filter")
 
 # タスク追加処理
 if add_button:
@@ -60,7 +74,8 @@ if add_button:
 # タスクリストの表示
 if st.session_state.todos:
     st.subheader("タスク一覧")
-    for i, todo in enumerate(st.session_state.todos):
+    filtered = filter_todos(st.session_state.todos, st.session_state.get("filter", "すべて"))
+    for todo in filtered:
         col1, col2 = st.columns([5, 1])
         
         # チェックボックスとタスクテキスト
@@ -72,7 +87,11 @@ if st.session_state.todos:
                 label_visibility="collapsed"
             )
             if done != todo['done']:
-                todo['done'] = done
+                # オリジナルリストから該当 id を探して更新
+                for orig in st.session_state.todos:
+                    if orig['id'] == todo['id']:
+                        orig['done'] = done
+                        break
                 save_todos(st.session_state.todos)
                 st.rerun()
             
@@ -83,7 +102,7 @@ if st.session_state.todos:
         # 削除ボタン
         with col2:
             if st.button("🗑️", key=f"delete_{todo['id']}"):
-                st.session_state.todos.pop(i)
+                st.session_state.todos = [t for t in st.session_state.todos if t['id'] != todo['id']]
                 save_todos(st.session_state.todos)
                 st.rerun()
 else:
