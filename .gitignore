@@ -1,0 +1,16 @@
+# Python virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# JSON data files
+todos.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
