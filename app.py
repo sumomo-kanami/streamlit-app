@@ -38,7 +38,28 @@ if add_button:
 if st.session_state.todos:
     st.subheader("タスク一覧")
     for i, todo in enumerate(st.session_state.todos):
-        task_text = f"~~{todo['task']}~~" if todo['done'] else todo['task']
-        st.write(f"• {task_text}")
+        col1, col2 = st.columns([5, 1])
+        
+        # チェックボックスとタスクテキスト
+        with col1:
+            done = st.checkbox(
+                "",
+                value=todo['done'],
+                key=f"checkbox_{todo['id']}",
+                label_visibility="collapsed"
+            )
+            if done != todo['done']:
+                todo['done'] = done
+                st.rerun()
+            
+            # タスクテキストをチェックボックスの横に表示
+            task_text = f"~~{todo['task']}~~" if todo['done'] else todo['task']
+            st.write(f"• {task_text}")
+        
+        # 削除ボタン
+        with col2:
+            if st.button("🗑️", key=f"delete_{todo['id']}"):
+                st.session_state.todos.pop(i)
+                st.rerun()
 else:
     st.info("タスクがまだ登録されていません")
